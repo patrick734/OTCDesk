@@ -12,8 +12,8 @@ export const SITE = {
 
   /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not deployed yet. */
   addresses: {
-    desk: "" as `0x${string}` | "",
-    feeVault: "" as `0x${string}` | "",
+    desk: "0xD41C457aDF86c6F7032f3aA42dD51aaC2844276A" as `0x${string}` | "",
+    feeVault: "0x9c20F3262820B50AeeC74C95475fCA9A0e4d56d6" as `0x${string}` | "",
     /** The $OTC token, once launched on Montra. */
     token: "" as `0x${string}` | "",
   },

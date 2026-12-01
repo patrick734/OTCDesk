@@ -1,0 +1,9 @@
+{
+  "chainId": 99901,
+  "deployBlock": 14778052,
+  "owner": "0xf33eD7EE0189e7b4fe683da5f3C69eeE2cF3f41f",
+  "treasury": "0xf33eD7EE0189e7b4fe683da5f3C69eeE2cF3f41f",
+  "OtcFeeVault": "0x9c20F3262820B50AeeC74C95475fCA9A0e4d56d6",
+  "OtcDesk": "0xD41C457aDF86c6F7032f3aA42dD51aaC2844276A",
+  "offerFee": "20000000000000000"
+}
