@@ -1,0 +1,45 @@
+/**
+ * Every setting for the OTC Desk site lives here. Until the contract addresses are set, the site shows its pre-launch
+ * state (offers can be drafted; posting and filling open at launch).
+ */
+
+export const SITE = {
+  brand: {
+    name: "OTC Desk",
+    ticker: "OTC",
+    tagline: "Trade any Elysium token peer to peer at a fixed price. No pool, no slippage, settled in one transaction.",
+  },
+
+  /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not deployed yet. */
+  addresses: {
+    desk: "" as `0x${string}` | "",
+    feeVault: "" as `0x${string}` | "",
+    /** The $OTC token, once launched on Montra. */
+    token: "" as `0x${string}` | "",
+  },
+
+  /** How many of the latest offers the board reads. */
+  boardSize: 60,
+  /** Quick picks for how long an offer stays up, in days (0 = until cancelled). */
+  expiries: [1, 7, 30, 0],
+
+  links: {
+    /** The site's own address: share cards and links on X point here. NEXT_PUBLIC_SITE_URL overrides it. */
+    site: process.env.NEXT_PUBLIC_SITE_URL || "https://otcdesk.example",
+    montraTrade: "https://montramarkets.xyz",
+    x: "",
+    telegram: "",
+  },
+} as const;
+
+/** Elysium mainnet (Kinetiq's Hyperliquid L2). */
+export const ELYSIUM = {
+  id: 99901,
+  name: "Elysium",
+  rpc: process.env.NEXT_PUBLIC_ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz",
+  explorer: "https://elysium.kinetiq.xyz/explorer",
+  multicall3: "0xcA11bde05977b3631167028862bE2a173976CA11" as `0x${string}`,
+} as const;
+
+/** Live once the desk is set. */
+export const IS_LIVE = Boolean(SITE.addresses.desk);

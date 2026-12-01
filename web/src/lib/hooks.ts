@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from "viem";
+import { useAccount, useConnect, useSwitchChain } from "wagmi";
+import { ELYSIUM } from "@/config/site";
+
+/** A clock that ticks every second, for countdowns. */
+export function useNow() {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+/** Connected, and on Elysium: connects or switches (adding the network to the wallet if needed) first. */
+export function useReadyWallet() {
+  const { address, isConnected, chainId } = useAccount();
+  const { connectAsync, connectors } = useConnect();
+  const { switchChainAsync } = useSwitchChain();
+  const onElysium = chainId === ELYSIUM.id;
+  const ensure = async () => {
+    if (!isConnected) {
+      const c = connectors[0];
+      if (!c) throw new Error("No browser wallet found. Install MetaMask, Rabby or OKX Wallet.");
+      await connectAsync({ connector: c, chainId: ELYSIUM.id });
+    }
+    if (chainId !== ELYSIUM.id) await switchChainAsync({ chainId: ELYSIUM.id });
+  };
+  return { address, isConnected, onElysium, ensure };
+}
+
+const FRIENDLY: Record<string, string> = {
+  WrongValue: "The HYPE sent didn't match. Refresh and try again.",
+  BadOffer: "Check the offer: two different assets, both amounts above zero, not to yourself, and at most a year long.",
+  NotMaker: "Only the wallet that posted the offer can cancel it.",
+  NotOpen: "This offer has already been filled or cancelled.",
+  Expired: "This offer has expired.",
+  NotYourOffer: "This offer is reserved for another wallet.",
+  NoPartialFills: "This offer can only be bought in full.",
+  BadAmount: "That's more than the offer has left.",
+  ShortTransfer: "That token takes a fee on transfer, which the desk doesn't support.",
+  TransferFailed: "A payment couldn't be delivered. Nothing was changed.",
+};
+
+/** Turns wallet and contract errors into a sentence a holder can act on. */
+export function explain(e: unknown): string {
+  if (e instanceof BaseError) {
+    if (e.walk((x) => x instanceof UserRejectedRequestError)) return "You cancelled it in your wallet.";
+    const revert = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
+    const name = revert?.data?.errorName;
+    if (name && FRIENDLY[name]) return FRIENDLY[name];
+    if (/insufficient funds/i.test(e.message)) return "Not enough HYPE in your wallet for gas.";
+    return e.shortMessage || e.message;
+  }
+  return e instanceof Error ? e.message : "Something went wrong.";
+}
