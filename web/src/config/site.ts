@@ -15,7 +15,7 @@ export const SITE = {
     desk: "0xD41C457aDF86c6F7032f3aA42dD51aaC2844276A" as `0x${string}` | "",
     feeVault: "0x9c20F3262820B50AeeC74C95475fCA9A0e4d56d6" as `0x${string}` | "",
     /** The $OTC token, once launched on Montra. */
-    token: "" as `0x${string}` | "",
+    token: "0x538856451135a4836a7f0d04879a7d6ecf4969f8" as `0x${string}` | "",
   },
 
   /** How many of the latest offers the board reads. */
