@@ -10,7 +10,7 @@ import { erc20Abi, otcDeskAbi } from "@/lib/abis";
 import { useAsset } from "@/lib/asset";
 import { explorerTx } from "@/lib/chain";
 import { amount as fmt } from "@/lib/format";
-import { explain, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useReadyWallet } from "@/lib/hooks";
 import { day, desk, fmtPrice } from "@/lib/offers";
 import { AssetField } from "./asset-field";
 import { Section } from "./ui";
@@ -63,7 +63,7 @@ export function PostOffer() {
           setBusy(`Approve ${sell.symbol} in your wallet…`);
           const h = await writeContractAsync({ address: sell.token, abi: erc20Abi, functionName: "approve", args: [desk.address, s], chainId: ELYSIUM.id });
           setBusy("Approving…");
-          await pc!.waitForTransactionReceipt({ hash: h });
+          await confirmed(pc!, h);
         }
       }
       setBusy("Post the offer: confirm in wallet…");
@@ -75,7 +75,7 @@ export function PostOffer() {
         value: sell.isHype ? s + fee : fee,
       });
       setBusy("Posting…");
-      const r = await pc!.waitForTransactionReceipt({ hash });
+      const r = await confirmed(pc!, hash);
       const ev = parseEventLogs({ abi: otcDeskAbi, logs: r.logs, eventName: "OfferCreated" })[0];
       setMsg({ text: `Offer #${ev?.args.id ?? "?"} is up: ${sellAmt} ${sell.symbol} for ${buyAmt} ${buy.symbol}.`, tx: hash, id: ev?.args.id });
       setSellAmt("");

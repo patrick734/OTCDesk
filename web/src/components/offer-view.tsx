@@ -8,7 +8,7 @@ import { ELYSIUM, IS_LIVE } from "@/config/site";
 import { erc20Abi } from "@/lib/abis";
 import { explorerAddress, explorerTx } from "@/lib/chain";
 import { amount as fmt, short } from "@/lib/format";
-import { explain, useNow, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useNow, useReadyWallet } from "@/lib/hooks";
 import { dateOf, desk, fmtPrice, left, quote, status, unitPrice, useMeta, useOffers, ZERO } from "@/lib/offers";
 import { Stat } from "./ui";
 
@@ -64,7 +64,7 @@ export function OfferView({ id }: { id: bigint }) {
       await ensure();
       const hash = await write();
       setBusy(`${label}…`);
-      await pc!.waitForTransactionReceipt({ hash });
+      await confirmed(pc!, hash);
       setMsg({ text: done, tx: hash });
       setAmt("");
       await Promise.all([refetch(), qc.invalidateQueries()]);
@@ -85,7 +85,7 @@ export function OfferView({ id }: { id: bigint }) {
             setBusy(`Approve ${b?.symbol} in your wallet…`);
             const h = await writeContractAsync({ address: o.buy, abi: erc20Abi, functionName: "approve", args: [desk.address, pay], chainId: ELYSIUM.id });
             setBusy("Approving…");
-            await pc!.waitForTransactionReceipt({ hash: h });
+            await confirmed(pc!, h);
           }
         }
         setBusy("Confirm the trade in your wallet…");
